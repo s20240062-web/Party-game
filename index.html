@@ -141,6 +141,7 @@ input{font-family:inherit;border-color:var(--ink);background:#fff}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>window.Peer||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"><\/script>')</script>
 </head>
 <body>
 <div id="app"></div>
@@ -213,20 +214,28 @@ const B=m=>conns.forEach(c=>c.open&&c.send(m));
 const hum=()=>P.filter(p=>!p.cpu),me=()=>P.find(p=>p.id===myid)||{e:'🙂'};
 function rebuild(){const h=hum();S.c=Math.min(S.c,10-h.length);P=[...h,...Array.from({length:S.c},(_,i)=>({id:'c'+i,cpu:1,p:0}))];P.forEach((p,i)=>{p.e=EM[i];p.n=p.cpu?'CPU'+(i-h.length+1):p.nm||'P'+(i+1)})}
 function pushL(){B({t:'L',P,S,code});lobby()}
-function home(m){clr();bgset();clearTimeout(hT);const p=peer;peer=null;conns=[];host=0;try{p&&p.destroy()}catch(e){}A.innerHTML=`<div class="logo">${[...'ぽんぽんパーティ'].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join('')}</div><small>${m||'部屋コードで友だちと対戦！'}</small><input id="nm" maxlength="8" placeholder="なまえ" value="${nick}" style="text-transform:none;width:9em"><div class="row"><button class="btn huge" id="mk">部屋をつくる</button><button class="btn alt huge" id="solo">ひとりで練習</button></div><div class="row"><input id="cd" maxlength="4" placeholder="コード"><button class="btn" id="jn">部屋に入る</button></div>`}
-function mk(){host=1;myid='h';P=[{id:'h',cpu:0,p:0,nm:nick}];code=Array.from({length:4},()=>CH[RI(0,31)]).join('');A.innerHTML='<h1>つなぎ中…</h1>';
-  peer=new Peer(PID+code);
-  peer.on('open',()=>{rebuild();lobby()});
-  peer.on('error',e=>{if(!peer)return;e.type==='unavailable-id'?mk():home('通信エラー（'+e.type+'）')});
+function home(m){clearTimeout(netT);gc=null;clr();bgset();clearTimeout(hT);const p=peer;peer=null;conns=[];host=0;try{p&&p.destroy()}catch(e){}A.innerHTML=`<div class="logo">${[...'ぽんぽんパーティ'].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join('')}</div><small>${m||'部屋コードで友だちと対戦！'}</small><input id="nm" maxlength="8" placeholder="なまえ" value="${nick}" style="text-transform:none;width:9em"><div class="row"><button class="btn huge" id="mk">部屋をつくる</button><button class="btn alt huge" id="solo">ひとりで練習</button></div><div class="row"><input id="cd" maxlength="4" placeholder="コード"><button class="btn" id="jn">部屋に入る</button></div>`}
+/* つながらない時は、どこで止まったかを表示する */
+let netT;
+const wait=(msg,fail,ms)=>{clearTimeout(netT);A.innerHTML=`<h1>つなぎ中…</h1><p class="ins">${msg}</p><button class="btn alt" id="cancel">やめる</button>`;netT=setTimeout(()=>home(fail),ms)};
+const NOSV='接続サーバーに届きません。ネットを確認し、公開したページ（https）をSafariやChromeで開いてね';
+const NOLIB='通信の部品を読み込めません。ネット接続を確認して、ページを開き直してね';
+const keep=p=>p.on('disconnected',()=>setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)p.reconnect()},1000));
+addEventListener('visibilitychange',()=>{if(!document.hidden&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()});
+function mk(){if(!window.Peer)return home(NOLIB);host=1;myid='h';P=[{id:'h',cpu:0,p:0,nm:nick}];code=Array.from({length:4},()=>CH[RI(0,31)]).join('');wait('接続サーバーに部屋を登録しています',NOSV,15000);
+  let up=0;peer=new Peer(PID+code);keep(peer);
+  peer.on('open',()=>{if(up)return;up=1;clearTimeout(netT);rebuild();lobby()});
+  peer.on('error',e=>{if(!peer)return;if(up)return;clearTimeout(netT);if(e.type==='unavailable-id'){const o=peer;peer=null;o.destroy();mk()}else home('部屋を作れませんでした（'+e.type+'）。'+NOSV)});
   peer.on('connection',c=>{c.on('open',()=>{
     if(playing||hum().length>=10){c.send({t:'busy'});setTimeout(()=>c.close(),300);return}
     conns.push(c);P.push({id:c.peer,cpu:0,p:0});rebuild();pushL()});
     c.on('data',m=>{if(m.t==='s')score(c.peer,m.s);else if(m.t==='a')lvAct(c.peer,m.a);else if(m.t==='name'&&!playing){const p=P.find(p=>p.id===c.peer);if(p){p.nm=clean(m.v);rebuild();pushL()}}});
     c.on('close',()=>{if(!peer)return;conns=conns.filter(x=>x!==c);P=P.filter(p=>p.id!==c.peer);if(playing)chk();else{rebuild();pushL()}})})}
-function jn(v){code=v.toUpperCase();A.innerHTML='<h1>つなぎ中…</h1>';
-  peer=new Peer();
-  peer.on('open',id=>{myid=id;gc=peer.connect(PID+code,{reliable:true});gc.on('data',gm);gc.on('open',()=>gc.send({t:'name',v:nick}));gc.on('close',()=>peer&&home('ホストとの接続が切れました'))});
-  peer.on('error',()=>peer&&home('入れませんでした。コードを確認してね'))}
+function jn(v){if(!window.Peer)return home(NOLIB);code=v;wait('接続サーバーにつないでいます',NOSV,15000);
+  let up=0;peer=new Peer();keep(peer);const me0=peer;
+  peer.on('open',id=>{if(up)return;up=1;myid=id;wait('部屋 '+code+' の主に直接つないでいます','サーバーには届いたけど、部屋の主に直接つながりません。全員を同じWi-Fiにするか、スマホのテザリングで試してね。部屋を作った人の画面は開いたままに！',20000);
+    gc=me0.connect(PID+code,{reliable:true});gc.on('data',m=>{clearTimeout(netT);gm(m)});gc.on('open',()=>gc.send({t:'name',v:nick}));gc.on('close',()=>peer===me0&&home('ホストとの接続が切れました'))});
+  peer.on('error',e=>{if(peer!==me0)return;if(e.type==='peer-unavailable')home('部屋 '+code+' が見つかりません。コードと、部屋の主の画面が開いているかを確認してね');else if(!gc||!gc.open)home('入れませんでした（'+e.type+'）')})}
 function gm(m){
   if(m.t==='L'){P=m.P;S=m.S;lobby()}
   else if(m.t==='play')(tm=m.tm,run(m.k,m.rn));
@@ -278,8 +287,9 @@ A.onclick=e=>{const b=e.target,k=b.dataset.k,id=b.id;
   if(b.dataset.m!==undefined&&host){S.m=+b.dataset.m;S.g=-1;bag=[];pushL();return}
   if(k&&host){const v=S[k]+ +b.dataset.d,mx=k==='t'?10:10-hum().length;if(v<(k==='t'?1:0)||v>mx)return;S[k]=v;rebuild();pushL()}
   else if(id==='mk')mk();
+  else if(id==='cancel')home();
   else if(id==='solo'){host=1;myid='h';code='';P=[{id:'h',cpu:0,p:0,nm:nick}];rebuild();lobby()}
-  else if(id==='jn'){const v=$('#cd').value.trim();if(v.length===4)jn(v)}
+  else if(id==='jn'){const v=$('#cd').value.normalize('NFKC').replace(/\s/g,'').toUpperCase();if(v.length===4)jn(v)}
   else if(id==='go'){if(P.length<2){S.c=1;rebuild();pushL()}else startG()}
   else if(id==='again')startG();
   else if(id==='back'){rebuild();pushL()}
