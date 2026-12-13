@@ -216,7 +216,7 @@ const B=m=>conns.forEach(c=>c.open&&c.send(m));
 const hum=()=>P.filter(p=>!p.cpu),me=()=>P.find(p=>p.id===myid)||{e:'🙂'};
 function rebuild(){const h=hum();S.c=Math.min(S.c,10-h.length);P=[...h,...Array.from({length:S.c},(_,i)=>({id:'c'+i,cpu:1,p:0}))];P.forEach((p,i)=>{p.e=EM[i];p.n=p.cpu?'CPU'+(i-h.length+1):p.nm||'P'+(i+1)})}
 function pushL(){B({t:'L',P,S,code});lobby()}
-function home(m){clearTimeout(netT);clearTimeout(cT);gc=null;clr();bgset();clearTimeout(hT);const p=peer;peer=null;conns=[];host=0;try{p&&p.destroy()}catch(e){}A.innerHTML=`<div class="logo">${[...'ぽんぽんパーティ'].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join('')}</div><small>${m||'部屋コードで友だちと対戦！'}</small><input id="nm" maxlength="8" placeholder="なまえ" value="${nick}" style="text-transform:none;width:9em"><div class="row"><button class="btn huge" id="mk">部屋をつくる</button><button class="btn alt huge" id="solo">ひとりで練習</button></div><div class="row"><input id="cd" maxlength="4" placeholder="コード"><button class="btn" id="jn">部屋に入る</button></div>`}
+function home(m){tblOff();dnV=null;S.big=0;clearTimeout(netT);clearTimeout(cT);gc=null;clr();bgset();clearTimeout(hT);const p=peer;peer=null;conns=[];host=0;try{p&&p.destroy()}catch(e){}A.innerHTML=`<div class="logo">${[...'ぽんぽんパーティ'].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join('')}</div><small>${m||'部屋コードで友だちと対戦！'}</small><input id="nm" maxlength="8" placeholder="なまえ" value="${nick}" style="text-transform:none;width:9em"><div class="row"><button class="btn huge" id="mk">部屋をつくる</button><button class="btn alt huge" id="solo">ひとりで練習</button></div><div class="row"><input id="cd" maxlength="4" placeholder="コード"><button class="btn" id="jn">部屋に入る</button></div>`}
 /* つながらない時は、どこで止まったかを表示する */
 let netT;
 const wait=(msg,fail,ms)=>{clearTimeout(netT);A.innerHTML=`<h1>つなぎ中…</h1><p class="ins">${msg}</p><button class="btn alt" id="cancel">やめる</button>`;netT=setTimeout(()=>home(fail),ms)};
@@ -254,6 +254,7 @@ function gm(m){
   else if(m.t==='play')(tm=m.tm,run(m.k,m.rn));
   else if(m.t==='st'){LS=m.st;lvDraw()}
   else if(m.t==='R')showR(m);
+  else if(m.t==='dnst'){P=m.P;dnShow(m.st)}
   else if(m.t==='busy')home('満員か、ゲーム中です')}
 
 /* ホスト側の進行 */
@@ -270,7 +271,7 @@ function hFin(){if(closed)return;closed=1;clearTimeout(hT);
 
 /* 画面 */
 const st=(l,k)=>`<div class="card">${l}<div class="num"><button data-k="${k}" data-d="-1">−</button><b>${S[k]}</b><button data-k="${k}" data-d="1">＋</button></div></div>`;
-function lobby(){clr();bgset();playing=0;A.innerHTML=`<h1>${code?'部屋コード '+code:'ひとりで練習'}</h1><div class="row">${P.map(p=>`<span class="tag ${p.id===myid?'me':''}">${p.e}${p.n}${p.id===myid?'（あなた）':''}</span>`).join('')}</div>${host&&code?'<button class="btn tiny2" id="inv">🔗 招待リンクを送る</button>':''}${host?`<div class="row">${st('CPU','c')}${st('何本先取','t')}</div><div class="row">${MODES.map((n,i)=>`<button class="btn tiny2 ${(S.m||0)===i?'':'off'}" data-m="${i}">${n}</button>`).join('')}</div><select id="pick"><option value="-1">ゲームはおまかせ（${PL().length}種類）</option>${PL().map(i=>`<option value="${i}" ${S.g===i?'selected':''}>${G[i].n}</option>`).join('')}</select>${host&&(S.g>=0?G[S.g]:S.m===3&&PL().length===1?G[PL()[0]]:null)?.opts?.()||''}${S.m===3&&!PL().length?'<p class="ins" style="font-size:2.6vh">協力ゲームはこれから追加予定。いまは準備中です</p><button class="btn huge" id="go" disabled>準備中</button>':'<button class="btn huge" id="go">スタート！</button>'}`:`<p class="ins">${S.t}本先取・ホストの開始を待っています…</p>`}<button class="btn alt" id="lv">やめる</button>`}
+function lobby(){if(S.big)return bigWait();tblOff();clr();bgset();playing=0;A.innerHTML=`<h1>${code?'部屋コード '+code:'ひとりで練習'}</h1><div class="row">${P.map(p=>`<span class="tag ${p.id===myid?'me':''}">${p.e}${p.n}${p.id===myid?'（あなた）':''}</span>`).join('')}</div>${host&&code?'<button class="btn tiny2" id="inv">🔗 招待リンクを送る</button>':''}${host?S.m===3?`<div class="row">${MODES.map((n,i)=>`<button class="btn tiny2 ${(S.m||0)===i?'':'off'}" data-m="${i}">${n}</button>`).join('')}</div><button class="btn huge" id="bigGo">大型ゲームでスタート</button>`:`<div class="row">${st('CPU','c')}${st('何本先取','t')}</div><div class="row">${MODES.map((n,i)=>`<button class="btn tiny2 ${(S.m||0)===i?'':'off'}" data-m="${i}">${n}</button>`).join('')}</div><select id="pick"><option value="-1">ゲームはおまかせ（${PL().length}種類）</option>${PL().map(i=>`<option value="${i}" ${S.g===i?'selected':''}>${G[i].n}</option>`).join('')}</select>${host&&(S.g>=0?G[S.g]:S.m===3&&PL().length===1?G[PL()[0]]:null)?.opts?.()||''}${S.m===3&&!PL().length?'<p class="ins" style="font-size:2.6vh">協力ゲームはこれから追加予定。いまは準備中です</p><button class="btn huge" id="go" disabled>準備中</button>':'<button class="btn huge" id="go">スタート！</button>'}`:`<p class="ins">${S.m===3?'':S.t+'本先取・'}ホストの開始を待っています…</p>`}<button class="btn alt" id="lv">やめる</button>`}
 function run(k,r){clr();LS=LV=null;bgset(BG[k%8]);g=G[k];playing=1;A.innerHTML=`<div class="tag">ラウンド${r}　${g.live?"リアルタイム対戦":g.team?"チーム戦":"個人戦"}</div><div class="big bounce">${g.ic||IC[k]}</div><h1>${g.n}</h1><p class="ins">${g.i}</p>${tm?`<div class="card">🔴 ${P.filter(p=>tm.includes(p.id)).map(p=>p.e).join("")}　vs　🔵 ${P.filter(p=>!tm.includes(p.id)).map(p=>p.e).join("")}<br>あなたは${side(myid)}チーム</div>`:""}`;beep(523,.12);I(A,'<div class="big" id="cnt3" style="font-size:9vh">3</div>');[2,1].forEach((v,i)=>after(()=>{$('#cnt3').textContent=v;beep(523,.1)},1200*(i+1)));after(play,3600)}
 function play(){
   A.innerHTML=`<div class="tag">${me().e} ${g.n}</div><small style="max-width:92vw;border-radius:2vh">${g.i}</small><div id="st"></div>`;
@@ -296,9 +297,10 @@ function end(){document.body.classList.add("fin");
 
 A.oninput=e=>{if(e.target.id==='nm'){nick=clean(e.target.value);try{localStorage.setItem('ponNick',nick)}catch(_){}}};
 A.onchange=e=>{if(e.target.id==='pick'&&host){S.g=+e.target.value;pushL()}};
-A.onclick=e=>{const b=e.target,k=b.dataset.k,id=b.id;if(b.dataset.dn!==undefined&&host){dnSet(b.dataset.dn);pushL();return}
+A.onclick=e=>{const b=e.target,k=b.dataset.k,id=b.id; 
   if(b.dataset.m!==undefined&&host){S.m=+b.dataset.m;S.g=-1;bag=[];pushL();return}
   if(k&&host){const v=S[k]+ +b.dataset.d,mx=k==='t'?10:10-hum().length;if(v<(k==='t'?1:0)||v>mx)return;S[k]=v;rebuild();pushL()}
+  else if(id==='bigGo'&&host){S.kc=S.c;S.c=0;S.big=1;S.bg=-1;rebuild();pushL()}
   else if(id==='mk')mk();
   else if(id==='cancel')home();
   else if(id==='solo'){host=1;myid='h';code='';S.c=3;P=[{id:'h',cpu:0,p:0,nm:nick}];rebuild();lobby()}
@@ -594,7 +596,7 @@ G.push({n:'ギリギリまで注げ',i:'長押しでピッチャーを傾けて�
  c.onpointerdown=e=>{if(end||rel)return;c.setPointerCapture&&c.setPointerCapture(e.pointerId);hold=1};c.onpointerup=c.onpointercancel=()=>{if(hold&&!end){hold=0;rel=1}};after(done,11500)}});
 
 /* ===== 追加ゲーム第3弾 ===== */
-const PL=()=>S.m===3?G.map((g,i)=>g.coop?i:-1).filter(i=>i>=0):[...G.keys()];
+const PL=()=>G.map((g,i)=>!!g.coop===(S.m===3)?i:-1).filter(i=>i>=0);
 const PIC=[...'🍎🍌🍇🍓🐶🐱🐸🐼🦊🐵🚗⚽🌙⭐🍕🎸🚀🎂🌵🐙🦄🍄🔔🎩🍍🦀⛵🔑'];
 
 G.push({n:'目分量チョキ',i:'目印なしの棒を、お題の位置でスパッと切れ！3本勝負の平均点',ic:'✂️',t:25000,c:[600,950],f:n=>(n/10).toFixed(1)+'点',r(el,fin){
@@ -744,42 +746,131 @@ const DNT=['生き物の強さ|乗り物の速さ|建物の高さ|食べ物の�
 '好きなおにぎりの具|好きなパンの種類|好きなお寿司のネタ|ご飯がすすむおかず|好きな鍋の種類|辛い食べ物|好きなアイス|好きなお菓子|好きな麺類|誕生日に食べたいもの|朝ごはんに食べたいもの|カロリーが高そうなもの|匂いが強い食べ物|好きな果物|お祭りの屋台で買うもの',
 '人生で大事なもの|一生続けたいこと|10年後にもあってほしいもの|なくなったら困る発明|子どもに伝えたいこと|尊敬する人のすごさ|感動した出来事|自分を変えた出会い|勇気が必要なこと|「大人だな」と感じる行動',
 '1日だけなれるなら、なりたい職業|タイムマシンで行きたい時代|宇宙人に紹介したい日本のもの|透明人間になったらしたいこと|生まれ変わったらなりたい生き物|100万円もらったら使いたいこと|世界から1つ消せるなら消したいもの|1つだけ持っていける家電|一生食べ続けられる食べ物|10年前の自分に言いたいこと|もしも猫が話せたら聞きたいこと|異世界に行ったら就きたい職業|未来にありそうな道具|1日だけ入れ替わりたい有名人|自分がゲームのキャラなら得意な技|地球最後の日に食べたいもの|もらって困るお土産|雪山に持っていきたいもの|秘密基地に置きたいもの|次に流行りそうなもの'].map(t=>t.split('|'));
-let DNs=0;
+let DNs=0,dnV=null,dnArm=0;
 const DNc=()=>S.dn||(S.dn={n:2,md:0,gn:1023});
-const dnSet=a=>{const d=DNc();if(a==='n-')d.n=Math.max(1,d.n-1);else if(a==='n+')d.n=Math.min(5,Math.floor(100/Math.max(1,P.length)),d.n+1);else if(a[0]==='m')d.md=+a[2];else{const m=d.gn^(1<<+a.slice(1));if(m)d.gn=m}};
 const E2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dnChat=st=>{let c=$('#dnchat');if(st.md){c&&c.remove();return}
- if(!c){document.body.insertAdjacentHTML('beforeend','<div id="dnchat" style="position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:.6vh solid #1a1033;padding:1vh 2vw;font-size:2.4vh"><div id="dnlog" style="height:14vh;overflow:auto;text-align:left"></div><div style="display:flex;gap:2vw"><input id="dnin" maxlength="60" placeholder="チャット（数字は言わないでね）" style="flex:1;font-size:2.6vh;padding:.8vh;width:auto;text-align:left;text-transform:none"><button class="btn tiny2" id="dnsd">送信</button></div></div>');
-  const f=()=>{const i=$('#dnin'),v=i.value.trim();if(v){send('c:'+v);i.value=''}};$('#dnsd').onclick=f;$('#dnin').onkeydown=e=>{if(e.key==='Enter')f()}}
- const lg=$('#dnlog'),bt=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-8;lg.innerHTML=st.chat.map(m=>`<div><b style="color:${col(m[0])}">${face(m[0])}${E2((P.find(p=>p.id===m[0])||{}).n||'')}</b> ${E2(m[1])}</div>`).join('');if(bt)lg.scrollTop=1e9};
-setInterval(()=>{if(!document.querySelector('#st .dn')){const c=$('#dnchat');c&&c.remove()}},700);
-document.addEventListener('pointerdown',e=>{const t=e.target.closest?e.target:e.target.parentElement,b=t.closest('#st [data-l]');if(b){const c=+b.dataset.l.slice(2);DNs=DNs===c?0:c;beep(600,.03);lvDraw();return}if(t.closest('#st [data-a^="m:"],#st [data-a^="u:"]'))DNs=0},true);
-live({n:'Down',coop:1,ic:'⬇️',f:n=>n?'クリア！':'失敗…',i:'全員に1〜100のカードが配られる。数字は言わずに、100から1へ下るようにカードを並べよう！（お題に沿って表現 / サイレントは身振りだけ）',
- opts(){const d=DNc(),mx=Math.min(5,Math.floor(100/Math.max(1,P.length)));if(d.n>mx)d.n=mx;return `<div class="row"><span class="tag">1人のカード枚数</span><button class="btn tiny2" data-dn="n-">−</button><b>${d.n}</b><button class="btn tiny2" data-dn="n+">＋</button></div><div class="row">${['お題モード','サイレントモード'].map((n,i)=>`<button class="btn tiny2 ${d.md===i?'':'off'}" data-dn="md${i}">${n}</button>`).join('')}</div>${d.md?'':`<div class="row">${DNG.map((n,i)=>`<button class="btn tiny2 ${d.gn>>i&1?'':'off'}" data-dn="g${i}">${n}</button>`).join('')}</div>`}`},
- init(st,H,ids,now){const d=DNc(),pool=DNT.flatMap((a,i)=>d.gn>>i&1?a:[]),nums=shuf([...Array(100)].map((_,i)=>i+1));let k=0;Object.assign(st,{ph:0,md:d.md,topic:d.md?'':pool[RI(0,pool.length-1)],own:{},row:[],ready:{},rev:0,chat:[],win:0});ids.forEach(id=>{for(let j=0;j<d.n;j++)st.own[nums[k++]]=id})},
- tick(st,H,now,ids){if(st.ph===2&&now>st.doneAt+7000){st.end=1;ids.forEach(i=>st.r[i]=st.win?1:0);return 1}},
- cpu(st,H,id,now){if(st.ph||now-(H.t||0)<600)return;H.t=now;const m=Object.keys(st.own).map(Number).filter(c=>st.own[c]===id&&!st.row.includes(c));
-  if(m.length){const i=st.row.findIndex(x=>x<m[0]);st.row.splice(i<0?st.row.length:i,0,m[0]);st.ready={}}else if(!st.ready[id])st.ready[id]=1;else return;
-  LV&&(LV.d=1);if(Object.values(st.ready).filter(Boolean).length===P.length){st.ph=1;st.rev=0}},
- act(st,H,id,a,now){const k=a[0],p=a.split(':');
-  if(k==='c'){if(st.md)return;st.chat.push([id,a.slice(2,62)]);if(st.chat.length>40)st.chat.shift();return 1}
-  if(st.ph===0){
-   if(k==='m'){const c=+p[1];let pos=+p[2];if(!st.own[c]||!(pos>=0))return;const i=st.row.indexOf(c);if(i>=0){st.row.splice(i,1);if(i<pos)pos--}st.row.splice(Math.min(pos,st.row.length),0,c);st.ready={};return 1}
-   if(k==='u'){const i=st.row.indexOf(+p[1]);if(i<0)return;st.row.splice(i,1);st.ready={};return 1}
-   if(a==='rd'){if(Object.keys(st.own).some(c=>st.own[c]===id&&!st.row.includes(+c)))return;st.ready[id]=!st.ready[id];if(Object.values(st.ready).filter(Boolean).length===P.length){st.ph=1;st.rev=0}return 1}}
-  if(st.ph===1&&a==='fl'&&st.rev<st.row.length){st.rev++;if(st.rev>=st.row.length){st.win=st.row.every((c,i)=>!i||st.row[i-1]>c);st.ph=2;st.doneAt=now}return 1}},
- view(st){dnChat(st);if(DNs&&(st.ph||!st.own[DNs]))DNs=0;
-  const me=myid,hand=Object.keys(st.own).map(Number).filter(c=>st.own[c]===me&&!st.row.includes(c)).sort((a,b)=>b-a),rdy=Object.values(st.ready).filter(Boolean).length,
-  sl=i=>DNs&&!st.ph?`<div data-a="m:${DNs}:${i}" style="width:60vw;max-width:90%;padding:.6vh 0;border:.4vh dashed #ff2e88;border-radius:1vh;color:#ff2e88;font-size:2.2vh;background:#fff">▼ ここに置く</div>`:'',
-  it=(c,i)=>{const o=st.own[c],rv=st.ph>0&&i<st.rev,bad=rv&&i>0&&st.row[i-1]<c,nx=st.ph===1&&i===st.rev;
-   return `<div ${st.ph?'':`data-l="s:${c}"`} style="width:60vw;max-width:90%;padding:.7vh 2vw;border:.6vh solid #1a1033;border-radius:1.6vh;display:flex;gap:2vw;align-items:center;justify-content:center;font-size:3.4vh;background:${rv?bad?'#ffb3b3':'#c8f7c5':DNs===c?'#ffe27a':'#fff'}">${face(o)}${rv?`<b style="font-size:4.4vh">${c}</b>${bad?'❌':''}`:o===me?`<b>${c}</b>`:'？'}${nx?'<button class="btn tiny2" data-a="fl">めくる</button>':''}</div>`};
-  return `<div class="dn" style="width:96%;display:flex;flex-direction:column;gap:.8vh;align-items:center;padding-bottom:${st.md?1:22}vh">
-  <div class="card" style="font-size:3vh">${st.md?'🤫 サイレントモード：声も文字もナシ！身振り手振りだけで大きさを伝えよう':'お題：<b style="color:#ff2e88">'+E2(st.topic)+'</b>'}</div>
-  <div style="font-size:2.2vh">⬆ 大きい(100)　→　小さい(1) ⬇　上から下へ下るように並べよう</div>
-  <div style="width:100%;max-height:38vh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:.6vh">${st.row.length?st.row.map((c,i)=>sl(i)+it(c,i)).join('')+sl(st.row.length):(sl(0)||'<div class="ins" style="font-size:2.4vh">まだカードがありません</div>')}</div>
-  ${st.ph===0?`<div style="font-size:2.2vh">🃏 あなたの手札（タップで選んで、並べたい場所をタップ）</div><div class="row" style="gap:1vw">${hand.map(c=>`<button class="btn ${DNs===c?'':'alt'}" data-l="s:${c}" style="min-width:0;font-size:4.5vh">${c}</button>`).join('')||'<span class="tag">全部ならべたよ</span>'}</div><div class="row">${DNs&&st.row.includes(DNs)?`<button class="btn tiny2 alt" data-a="u:${DNs}">手札にもどす</button>`:''}<button class="btn tiny2" data-a="rd">${st.ready[me]?'✅ 取り消す':'これで決定！'} (${rdy}/${P.length})</button></div>`:''}
-  ${st.ph===1?'<div class="ins" style="font-size:2.4vh">上から1枚ずつ、誰かが「めくる」を押そう</div>':''}
-  ${st.ph===2?`<div class="card" style="font-size:3.4vh;color:${st.win?'#16a35b':'#ef4444'}">${st.win?'🎉 クリア！見事に100から1へ下った！':'💥 失敗…並びが合っていなかった'}</div>`:''}</div>`}});
+const DNE=['👍','🤔','👆','👇','🤏','👐','🙆','🙅','😂','🙏'];
+const tblOff=()=>{const t=$('#tbl');t&&t.remove()};
+function tblEl(kind){let t=$('#tbl');if(t&&t.dataset.k===kind)return t;tblOff();t=document.createElement('div');t.id='tbl';t.dataset.k=kind;document.body.append(t);
+ t.onclick=e=>{const b=e.target.closest('[data-x]');if(b)dnTap(b.dataset.x)};return t}
+document.head.insertAdjacentHTML('beforeend',`<style>
+#mute{z-index:50}
+#tbl{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;background:repeating-linear-gradient(90deg,#2b1d14 0 46px,#311f15 46px 92px);color:#f6f0df;font:16px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#tbl *{box-sizing:border-box;margin:0;padding:0;text-shadow:none;animation:none}
+#tbl button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center}
+#tbl .pg{flex:1;overflow:auto;padding:20px 16px 40px;width:100%;max-width:640px;margin:0 auto}
+#tbl h2,#tbl h3{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;color:#f6f0df}
+#tbl h2{font-size:30px;text-align:center}#tbl h3{font-size:18px;margin-bottom:8px;color:#e3c47e}
+#tbl .box{background:#f6f0df;color:#2b1d14;border-radius:10px;padding:16px;margin-top:14px}#tbl .box h3{color:#7a5520}
+#tbl li{margin-left:20px}
+#tbl .b{display:inline-block;background:#c9a45c;color:#21150d;font-weight:700;border-radius:8px;padding:10px 18px}
+#tbl .b.sub{background:transparent;color:inherit;border:2px solid currentColor}
+#tbl .b.on{background:#1f5c45;color:#fff}
+#tbl .big{display:block;width:100%;margin-top:16px;padding:16px;font-size:20px}
+#tbl .fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#tbl .hd{display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 48px 4px}
+#tbl .theme{background:#f6f0df;color:#2b1d14;border-radius:8px;padding:4px 16px;text-align:center;font-weight:700}
+#tbl .seats{display:flex;flex-wrap:wrap;justify-content:space-around;gap:4px;padding:34px 6px 0}
+#tbl .seat{position:relative;text-align:center;font-size:13px;min-width:62px}
+#tbl .av{width:44px;height:44px;margin:auto;border-radius:50%;background:#f6f0df;border:4px solid;font-size:24px;line-height:36px}
+#tbl .say{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:#222;border-radius:12px;padding:2px 10px;width:max-content;max-width:150px;z-index:5;font-size:14px}
+#tbl .mini{display:inline-block;width:9px;height:13px;border:1px solid #e3c47e;background:#1e2a4a;border-radius:2px;margin:0 -1px}
+#tbl .felt{flex:1;min-height:120px;overflow:auto;margin:6px 8px;border:10px solid #6b4426;border-radius:48px;background:radial-gradient(#2a7658,#17483a);box-shadow:inset 0 0 30px #0008;padding:12px;display:flex;flex-direction:column;align-items:center}
+#tbl .line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 4px;margin:auto 0}
+#tbl .cd{width:54px;height:80px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffdf5;color:#2b1d14;border:2px solid #bba;box-shadow:0 4px 6px #0007;font:700 24px "Hiragino Mincho ProN",serif;flex:none;border-bottom:7px solid}
+#tbl .cd.back{background:repeating-linear-gradient(45deg,#1e2a4a 0 5px,#2c3d68 5px 10px);color:#fff;border-color:#e3c47e}
+#tbl .cd small{font:11px/1.2 sans-serif;max-width:48px;overflow:hidden;white-space:nowrap}
+#tbl .cd.sel{transform:translateY(-10px);outline:3px solid #ffd85a}
+#tbl .cd.bad{background:#ffc4b8}#tbl .cd.good{background:#dcf3d2}
+#tbl .gap{width:30px;height:80px;border:2px dashed #ffd85a;border-radius:6px;color:#ffd85a}
+#tbl .cd.new{animation:dnDrop .45s ease-out}#tbl .cd.flip{animation:dnFlip .6s}
+@keyframes dnDrop{from{transform:translateY(-70px) rotate(-14deg) scale(1.3);opacity:0}}
+@keyframes dnFlip{from{transform:rotateY(180deg) scale(1.25)}}
+#tbl .talk{display:flex;gap:4px;padding:0 8px;overflow-x:auto;align-items:center;flex:none}
+#tbl input{flex:1;min-width:150px;width:auto;font-size:16px;padding:8px;border:0;border-radius:8px;background:#fff;color:#222;text-align:left;text-transform:none}
+#tbl .em{font-size:22px;padding:2px 3px}
+#tbl .hand{display:flex;justify-content:safe center;padding:14px 12px 4px;overflow-x:auto;min-height:100px;flex:none}
+#tbl .hand .cd{margin:0 2px}
+#tbl .act{padding:4px 8px 10px;min-height:56px}
+@media(prefers-reduced-motion:reduce){#tbl .cd{animation:none!important}}
+</style>`);
+
+function bigWait(){clr();playing=0;LV=null;dnV=null;DNs=0;const i=S.bg,old=$('#tbl .pg'),y=old?old.scrollTop:0,t=tblEl('wait'),d=DNc(),mx=Math.min(5,Math.floor(100/Math.max(1,P.length)));
+ if(d.n>mx)d.n=mx;
+ const who=`<div class="box"><h3>テーブルに集まった人（${P.length}人）</h3><div class="fl">${P.map(p=>`<span>${p.e} ${p.n}${p.id===myid?'（あなた）':''}</span>`).join('　')}</div>${host&&code?`<div class="fl" style="margin-top:8px">部屋コード <b>${code}</b></div>`:''}</div>`;
+ let h;
+ if(!(i>=0)){h=`<h2>大型ゲーム</h2>${who}<div class="box"><h3>${host?'あそぶゲームを選んでね':'ホストがゲームを選んでいます…'}</h3>${host?G.map((g,k)=>g.coop?`<button class="b big" data-x="pick:${k}">${g.n}<br><small>協力カードゲーム・2〜10人</small></button>`:'').join(''):''}</div>`}
+ else{const chip=(x,on,l)=>`<button class="b ${on?'on':'sub'}" data-x="${x}">${l}</button>`;
+  h=`<h2>Down</h2><p style="text-align:center">みんなで協力して、カードを大きい順に並べるゲーム</p>
+  <div class="box"><h3>ルール</h3><ol><li>1〜100のカードが配られます。自分の数字は自分だけが見えます。</li><li>数字は言わずに、お題にたとえて大きさを伝えます。大きい数ほど「すごい」もの。</li><li>カードは裏向きのままテーブルに置きます。左が大きく、右が小さくなるように並べます。</li><li>置いたあとも、相談して並べ直せます。</li><li>全員が「これで決定」を押したら、左から1枚ずつめくります。全部が下がっていけば全員の勝ち。</li></ol><p style="margin-top:8px">サイレントモードでは、声も文字も使わず、身ぶりとスタンプだけで伝えます。</p></div>
+  ${who}<div class="box"><h3>部屋の設定${host?'':'（ホストが決めます）'}</h3>${host?`<div class="fl">1人の枚数 ${chip('n:-1',0,'−')}<b style="font-size:24px">${d.n}枚</b>${chip('n:1',0,'＋')}</div><div class="fl" style="margin-top:12px">${chip('md:0',!d.md,'お題モード')}${chip('md:1',d.md,'サイレントモード')}</div>${d.md?'':`<p style="margin-top:12px">お題のジャンル（緑が使うもの）</p><div class="fl">${DNG.map((n,k)=>chip('g:'+k,d.gn>>k&1,n)).join('')}</div>`}`:`<p>1人${d.n}枚・${d.md?'サイレントモード':'お題モード（'+DNG.filter((_,k)=>d.gn>>k&1).join('、')+'）'}</p>`}</div>
+  ${host?(code&&P.length<2?'<p class="fl" style="margin-top:16px">あと1人以上入るとはじめられます</p>':'<button class="b big" data-x="start">カードを配る</button>'):'<p class="fl" style="margin-top:16px">ホストがカードを配るのを待っています…</p>'}`}
+ t.innerHTML=`<div class="pg">${h}<div class="fl" style="margin-top:20px">${host?(i>=0?'<button class="b sub" data-x="sel">ゲーム選びに戻る</button>':'')+'<button class="b sub" data-x="quit">大型ゲームをやめる</button>':'<button class="b sub" data-x="leave">部屋を出る</button>'}</div></div>`;t.firstChild.scrollTop=y}
+
+function dnStart(){const d=DNc(),ids=P.map(p=>p.id);if(!d.gn)d.gn=1023;clr();
+ const k=S.bg,st={r:{}},pool=DNT.flatMap((a,i)=>d.gn>>i&1?a:[]),nums=shuf([...Array(100)].map((_,i)=>i+1));let n=0;
+ Object.assign(st,{gid:Date.now(),ph:0,md:d.md,topic:d.md?'':pool[RI(0,pool.length-1)],own:{},row:[],ready:{},rev:0,say:{},seq:0,win:0});
+ ids.forEach(id=>{for(let j=0;j<d.n;j++)st.own[nums[n++]]=id});
+ playing=1;closed=1;LV={g:G[k],st,H:{},d:1};
+ every(()=>{if(!LV)return;const now=P.map(p=>p.id);
+  const gone=Object.keys(st.own).filter(c=>!now.includes(st.own[c]));if(gone.length){gone.forEach(c=>{delete st.own[c];st.row=st.row.filter(x=>x!=c)});LV.d=1}
+  if(!st.ph&&st.row.length&&now.every(i=>st.ready[i])){st.ph=1;LV.d=1}
+  if(LV.d){LV.d=0;B({t:'dnst',st,P});dnShow(st)}},100)}
+
+function dnShow(st){const fresh=!dnV||dnV.st.gid!==st.gid||!$('#tbl .felt');
+ if(fresh){DNs=0;dnArm=0;const t=tblEl('play'+st.gid);dnV={seen:{},rev:0,say:{},rows:[]};
+  t.innerHTML=`<div class="hd"></div><div class="seats"></div><div class="felt"></div><div class="talk">${st.md?'':'<input maxlength="40" placeholder="ひとこと（数字は禁止）"><button class="b" data-x="chat">言う</button>'}</div><div class="talk">${DNE.map((e,i)=>`<button class="em" data-x="em:${i}">${e}</button>`).join('')}</div><div class="hand"></div><div class="act fl"></div>`;
+  const i=t.querySelector('input');if(i)i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)dnTap('chat')};beep(520,.1)}
+ dnV.st=st;const now=Date.now();
+ Object.entries(st.say).forEach(([id,[txt,n]])=>{if((dnV.say[id]||[])[1]!==n){dnV.say[id]=[txt,n,now];setTimeout(()=>dnV&&dnDraw(),4600)}});
+ if(st.ph&&st.rev>dnV.rev)beep(st.row[st.rev-1]<(st.row[st.rev-2]||101)?760:160,.2);
+ if(st.row.length>dnV.rows.length)beep(300,.05);
+ dnDraw();dnV.rev=st.rev;dnV.rows=[...st.row]}
+
+function dnDraw(){const st=dnV.st,t=$('#tbl');if(!t||!t.querySelector('.felt'))return;const q=s=>t.querySelector(s),name=id=>(P.find(p=>p.id===id)||{n:''}).n;
+ if(DNs&&(st.ph||st.own[DNs]!==myid))DNs=0;
+ q('.hd').innerHTML=`<div class="theme">${st.md?'🤫 サイレント（声も文字もなし）':'お題：'+E2(st.topic)}<br><small>数が大きいほど、すごい</small></div>${host?`<button class="b sub" data-x="stop">${dnArm?'本当に中断':'中断'}</button>`:''}`;
+ q('.seats').innerHTML=P.map(p=>{const s=dnV.say[p.id],held=Object.keys(st.own).filter(c=>st.own[c]===p.id&&!st.row.includes(+c)).length;
+  return `<div class="seat">${s&&Date.now()-s[2]<4500?`<div class="say">${E2(s[0])}</div>`:''}<div class="av" style="border-color:${col(p.id)}">${p.e}</div>${p.id===myid?'あなた':p.n}<br>${'<i class="mini"></i>'.repeat(held)}${st.ready[p.id]?'✅':''}</div>`}).join('');
+ const gap=i=>DNs?`<button class="gap" data-x="put:${i}">▼</button>`:'';
+ const cards=st.row.map((c,i)=>{const o=st.own[c],up=st.ph&&i<st.rev,bad=up&&i>0&&st.row[i-1]<c,cl=[up?(bad?'bad':'good'):'back',DNs===c?'sel':'',up&&i>=dnV.rev?'flip':'',dnV.rows.includes(c)?'':'new'].join(' ');
+  return gap(i)+`<button class="cd ${cl}" style="border-bottom-color:${col(o)}" data-x="tap:${c}">${up?c:o===myid?`<span style="font-size:18px">${c}</span>`:face(o)}<small>${name(o)}</small></button>`}).join('');
+ q('.felt').innerHTML=`<div>大 ◀ 100　　　1 ▶ 小</div><div class="line">${cards+gap(st.row.length)||'<span>ここにカードを置きます</span>'}</div>`;
+ const hand=Object.keys(st.own).map(Number).filter(c=>st.own[c]===myid&&!st.row.includes(c)).sort((a,b)=>b-a);
+ q('.hand').innerHTML=st.ph?'':hand.map(c=>`<button class="cd ${DNs===c?'sel':''}" style="border-bottom-color:${col(myid)}" data-x="sl:${c}">${c}</button>`).join('');
+ const rdy=P.filter(p=>st.ready[p.id]).length;
+ q('.act').innerHTML=st.ph===0?(DNs?`<span>▼を押して置く</span>${st.row.includes(DNs)?'<button class="b sub" data-x="back">手札に戻す</button>':''}`:hand.length?'<span>カードを選んでね</span>':`<button class="b" data-x="rd">${st.ready[myid]?'決定を取り消す':'これで決定'}（${rdy}/${P.length}）</button>`)
+  :st.rev<st.row.length?'<button class="b" data-x="fl">次の1枚をめくる</button>'
+  :`<h2 style="width:100%">${st.win?'🎉 成功！みんなの勝ち':'残念、順番がくずれました'}</h2>${host?'<button class="b" data-x="start">もう一回</button><button class="b sub" data-x="again">ルール・設定へ</button>':'<span>ホストの操作を待っています</span>'}`}
+
+function dnTap(x){const [k,v]=x.split(':'),n=+v,d=DNc(),st=dnV&&dnV.st;beep(600,.03);
+ if(k==='leave')return location.replace(base());
+ if(host){
+  if(k==='pick'){S.bg=n;return pushL()}
+  if(k==='sel'){S.bg=-1;return pushL()}
+  if(k==='quit'){S.big=0;S.c=S.kc||0;rebuild();return pushL()}
+  if(k==='n'){d.n=Math.max(1,Math.min(5,Math.floor(100/P.length),d.n+n));return pushL()}
+  if(k==='md'){d.md=n;return pushL()}
+  if(k==='g'){const m=d.gn^(1<<n);if(m)d.gn=m;return pushL()}
+  if(k==='start'){if(code&&P.length<2)return;return dnStart()}
+  if(k==='again')return pushL();
+  if(k==='stop'){if(dnArm)return pushL();dnArm=1;return dnDraw()}}
+ if(!st)return;
+ if(k==='sl'||k==='tap'){if(!st.ph&&st.own[n]===myid){DNs=DNs===n?0:n;dnDraw()}return}
+ if(k==='put'){const c=DNs;DNs=0;return send(`m:${c}:${n}`)}
+ if(k==='back'){const c=DNs;DNs=0;return send('u:'+c)}
+ if(k==='chat'){const i=$('#tbl input'),m=i.value.trim();if(m){send('c:'+m);i.value=''}return}
+ send(x)}
+
+live({n:'Down',coop:1,ic:'⬇️',f:n=>n?'クリア！':'失敗…',i:'大きい順にカードを並べる協力ゲーム',
+ act(st,H,id,a){const p=a.split(':'),k=p[0],say=t=>{st.say[id]=[t,++st.seq];return 1};
+  if(k==='c')return st.md?0:say(a.slice(2,42).replace(/[0-9０-９]/g,'●'));
+  if(k==='em')return DNE[+p[1]]?say(DNE[+p[1]]):0;
+  if(!st.ph){
+   if(k==='m'){const c=+p[1];let pos=+p[2];if(st.own[c]!==id||!(pos>=0))return;const i=st.row.indexOf(c);if(i>=0){st.row.splice(i,1);if(i<pos)pos--}st.row.splice(Math.min(pos,st.row.length),0,c);st.ready={};return 1}
+   if(k==='u'){const i=st.row.indexOf(+p[1]);if(i<0||st.own[+p[1]]!==id)return;st.row.splice(i,1);st.ready={};return 1}
+   if(k==='rd'){if(Object.keys(st.own).some(c=>st.own[c]===id&&!st.row.includes(+c)))return;st.ready[id]=!st.ready[id];return 1}}
+  else if(k==='fl'&&st.rev<st.row.length){if(++st.rev>=st.row.length){st.win=st.row.every((c,i)=>!i||st.row[i-1]>c);st.ph=2}return 1}}});
 
 /* ===== 追加ゲーム第6弾 ===== */
 G.push({n:'重心バランス',i:'板にモノをのせて水平にしろ！数字は重さ。のせたい位置をタップ。のせ終わったときの傾きが小さいほど高得点',ic:'⚖️',t:25000,c:[600,950],f:n=>(n/10).toFixed(1)+'点',r(el,fin){
