@@ -827,18 +827,75 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #tbl .pop .em{font-size:30px;padding:6px}
 </style>`);
 
+document.head.insertAdjacentHTML('beforeend',`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Shippori+Mincho+B1:wght@600;800&display=swap"><style>
+#tbl{--se:"Shippori Mincho B1","Hiragino Mincho ProN",serif;--nu:"Cormorant Garamond","Hiragino Mincho ProN",serif;--gold:linear-gradient(180deg,#f7e3a6,#d3a94e 48%,#a97c2c);
+background:radial-gradient(ellipse 75% 55% at 50% 38%,#ffcf8030,transparent),radial-gradient(ellipse at center,transparent 45%,#000b),repeating-linear-gradient(91deg,#0000 0 3px,#0002 3px 4px,#0000 4px 11px),repeating-linear-gradient(90deg,#3a2417 0 118px,#120a06 118px 120px,#432a1a 120px 238px,#120a06 238px 240px)}
+#tbl h2,#tbl h3,#tbl .theme,#tbl .msg,#tbl .b{font-family:var(--se)}
+#tbl h2{font-size:42px;letter-spacing:.12em;text-shadow:0 3px 8px #000}
+#tbl h2::after{content:"";display:block;width:220px;height:12px;margin:4px auto 0;background:linear-gradient(90deg,#0000,#d3a94e,#0000) center/100% 1px no-repeat,linear-gradient(45deg,#0000 35%,#f7e3a6 35% 65%,#0000 65%) center/12px 12px no-repeat}
+#tbl .box{background:radial-gradient(ellipse at 50% 0,#fffaec,#eadfc2);border:1px solid #a97c2c;border-radius:6px;outline:1px solid #a97c2c;outline-offset:-7px;box-shadow:0 14px 30px #000a,0 0 0 4px #2b1a0f,0 0 0 5px #d3a94e88;padding:22px}
+#tbl .box h3{color:#6d4715;text-align:center;letter-spacing:.1em;border-bottom:1px solid #a97c2c66;padding-bottom:8px;margin-bottom:12px}
+#tbl ol{list-style:none;counter-reset:r}#tbl li{counter-increment:r;position:relative;margin:0 0 10px;padding-left:38px}
+#tbl li::before{content:counter(r);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#3a2407;font:700 18px/28px var(--nu);text-align:center;box-shadow:0 2px 4px #0006}
+#tbl .b{position:relative;overflow:hidden;background:var(--gold);border-radius:30px;border:1px solid #6d4715;box-shadow:inset 0 1px 0 #fff9,inset 0 0 0 3px #a97c2c55,0 4px 0 #5e3f12,0 7px 12px #0008;transition:transform .1s,box-shadow .1s,filter .15s}
+#tbl .b:active{transform:translateY(4px) scale(.97);box-shadow:inset 0 2px 5px #0007,0 0 0 #5e3f12;filter:brightness(1.15)}
+#tbl .b.sub{background:#0000001c;border:1px solid currentColor;box-shadow:inset 0 0 0 3px #d3a94e33,0 3px 6px #0004}
+#tbl .b.on{background:linear-gradient(#2f8a66,#14503a);color:#fff8e0;border-color:#f0d488;box-shadow:inset 0 1px 0 #fff4,0 0 0 2px #d3a94e,0 4px 8px #0007}
+#tbl .foot{background:linear-gradient(#2b1a0f,#140b06);border-top:2px solid #d3a94e;box-shadow:0 -8px 20px #0008}
+#tbl .b[data-x=start]::after{content:"";position:absolute;top:0;bottom:0;width:45px;left:-60px;background:#fff8;transform:skewX(-20deg);animation:shine 2.6s infinite}
+#tbl .gbox{display:flex;align-items:center;gap:24px;width:100%;padding:24px;border-radius:14px;color:#f8ecc9;background:radial-gradient(circle at 20% 50%,#34508a,#111a33 70%);border:2px solid #d3a94e;outline:1px solid #d3a94e88;outline-offset:-8px;box-shadow:0 8px 0 #0a0f20,0 16px 24px #0008;text-align:left;transition:transform .15s}
+#tbl .gbox:active{transform:scale(.97) translateY(5px)}
+#tbl .gbox b{display:block;font:700 56px/1 var(--nu);letter-spacing:.14em}
+#tbl .gbox .fan{position:relative;width:150px;height:120px;flex:none}
+#tbl .gbox .fan i{position:absolute;left:44px;top:12px;width:62px;height:92px;border-radius:7px;background:#fffaec;color:#2b1d14;font:700 28px/92px var(--nu);font-style:normal;text-align:center;box-shadow:0 0 0 2px #d3a94e,0 4px 10px #000a;transform-origin:50% 120%;transform:rotate(calc(var(--r)*1deg));animation:fan .7s both cubic-bezier(.2,1.4,.4,1)}
+#tbl .line .cd,#tbl .hand .cd,#tbl .ghost{position:relative;border:0;border-radius:9px;font-family:var(--nu);background:linear-gradient(150deg,#fffdf4,#efe3c4);box-shadow:0 0 0 1px #6d4715,0 6px 10px #0009;transition:transform .15s}
+#tbl .cd::before{content:"";position:absolute;inset:5px;border:1.5px solid #b48a3a;border-radius:6px;box-shadow:inset 0 0 0 3px #0000,inset 0 0 0 4px #b48a3a55;pointer-events:none}
+#tbl .hand .cd::after,#tbl .ghost::after{content:attr(data-c);position:absolute;left:10px;top:7px;font-size:.38em}
+#tbl .hand .cd::after{box-shadow:none}
+#tbl .hand .cd{margin:0 -3px;transform:rotate(var(--r,0deg));box-shadow:0 0 0 1px #6d4715,0 6px 0 -1px var(--me),0 12px 18px #000a}
+#tbl .hand .cd.sel{transform:translateY(-16px) scale(1.08);outline:4px solid #ffd85a}
+#tbl .line .cd.back{background:radial-gradient(circle at 50% 40%,#f3d98c 0 26%,#a97c2c 27% 29%,#0000 30%),repeating-linear-gradient(45deg,#0000 0 6px,#d3a94e22 6px 7px),repeating-linear-gradient(-45deg,#0000 0 6px,#d3a94e22 6px 7px),linear-gradient(#22346a,#101a3a);color:#fff}
+#tbl .line .cd.mine{box-shadow:0 0 0 3px #ffd85a,0 6px 12px #000a}
+#tbl .line .cd.bad{background:linear-gradient(#ffd3c8,#f09a88)}#tbl .line .cd.good{background:linear-gradient(#fffbe8,#f3d98c)}
+#tbl .cd small{position:absolute;bottom:8px;background:#0008!important;color:#fff;border-radius:8px!important;padding:0 6px!important}
+#tbl .felt{border:14px solid transparent;border-radius:60px;background:radial-gradient(ellipse at 50% 40%,#2f8a63,#175039 65%,#0c3022) padding-box,linear-gradient(160deg,#a8713f,#4a2a14 45%,#8a5a2e) border-box;box-shadow:inset 0 0 40px #000a,0 14px 28px #000b,0 0 0 2px #d3a94e88;outline:2px dashed #d3a94e66;outline-offset:-26px}
+#tbl .line::before{content:"DOWN";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 96px var(--nu);letter-spacing:.3em;color:#ffffff0d;pointer-events:none}
+#tbl .felt{position:relative}
+#tbl .top .theme{background:linear-gradient(#fffaec,#e8dbb8);box-shadow:0 0 0 2px #2b1a0f,0 0 0 3px #d3a94e,0 8px 16px #000a;border-radius:40px;letter-spacing:.06em}
+#tbl .av{background:radial-gradient(#fffaec,#dcc99a);box-shadow:0 0 0 2px #d3a94e,0 6px 10px #0009;width:54px;height:54px;line-height:46px;font-size:30px}
+#tbl .msg{text-shadow:0 2px 6px #000;color:#f8ecc9}
+#tbl .pg.in>*{animation:rise .55s both cubic-bezier(.2,1.2,.4,1)}#tbl .pg.in .cols>*{animation:rise .6s .15s both}
+#tbl .deal .hand .cd{animation:deal .6s both calc(var(--i)*.14s) cubic-bezier(.2,1.1,.4,1)}
+#tbl .deal .seat{animation:rise .5s both}#tbl .deal .top{animation:drop .5s both}#tbl .deal .felt{animation:zoom .6s both}
+#tbl .felt.shake{animation:shake .6s}
+.wipe{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.wipe i{position:absolute;top:-10%;height:120%;width:24vw;left:100%;border:3px solid #d3a94e;border-radius:18px;background:repeating-linear-gradient(45deg,#1b2a55 0 14px,#22346a 14px 28px);box-shadow:0 0 40px #000;animation:sweep .75s both ease-in-out}
+.burst{position:fixed;z-index:80;width:14px;height:14px;margin:-7px;border-radius:50%;border:3px solid #ffe6a0;pointer-events:none;animation:burst .5s forwards ease-out}
+.gold{position:fixed;z-index:80;top:-20px;width:10px;height:15px;border-radius:2px;pointer-events:none;animation:fall 2.6s forwards ease-in}
+@keyframes sweep{to{left:-30%}}@keyframes burst{to{transform:scale(6);opacity:0}}@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+@keyframes shine{40%,100%{left:120%}}@keyframes fan{from{transform:rotate(0)}}@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.95)}}
+@keyframes drop{from{opacity:0;transform:translateY(-60px)}}@keyframes zoom{from{opacity:0;transform:scale(.85)}}
+@keyframes deal{from{opacity:0;transform:translate(0,-45vh) rotate(-200deg) scale(.6)}}@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){.wipe,.burst,.gold{display:none}#tbl *{animation:none!important}}
+</style>`);
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function wipe(){if(calm())return;const w=document.createElement('div');w.className='wipe';w.innerHTML=[0,1,2,3].map(i=>`<i style="animation-delay:${i*.07}s;transform:rotate(${i*3-4}deg)"></i>`).join('');document.body.append(w);setTimeout(()=>w.remove(),1100)}
+function goldRain(){for(let i=0;i<70;i++){const d=document.createElement('div');d.className='gold';d.style.cssText=`left:${Math.random()*100}vw;background:${['#f7e3a6','#d3a94e','#fffaec'][i%3]};animation-delay:${Math.random()}s`;document.body.append(d);setTimeout(()=>d.remove(),3800)}}
+addEventListener('pointerdown',e=>{if(!e.target.closest('#tbl .b,#tbl .gbox,#tbl .em,#bigGo'))return;const d=document.createElement('div');d.className='burst';d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px`;document.body.append(d);setTimeout(()=>d.remove(),500)},true);
+
 function bigWait(){clr();playing=0;LV=null;dnV=null;DNs=0;const i=S.bg,old=$('#tbl .pg'),y=old?old.scrollTop:0,t=tblEl('wait'),d=DNc(),mx=Math.min(5,Math.floor(100/Math.max(1,P.length)));
  if(d.n>mx)d.n=mx;
  const who=`<div class="box"><h3>テーブルに集まった人（${P.length}人）</h3><div class="fl">${P.map(p=>`<span>${p.e} ${p.n}${p.id===myid?'（あなた）':''}</span>`).join('　')}</div>${host&&code?`<div class="fl" style="margin-top:8px">部屋コード <b>${code}</b></div>`:''}</div>`;
  let h,foot='';
  const chip=(x,on,l)=>`<button class="b ${on?'on':'sub'}" data-x="${x}">${l}</button>`;
- if(!(i>=0)){h=`<h2>大型ゲーム</h2><div class="box"><h3>${host?'あそぶゲームを選んでね':'ホストがゲームを選んでいます…'}</h3>${host?G.map((g,k)=>g.coop?`<button class="b big" data-x="pick:${k}">${g.n}　<small>協力カードゲーム・2〜10人</small></button>`:'').join(''):''}</div>${who}`}
+ if(!(i>=0)){h=`<h2>大型ゲーム</h2><div class="box"><h3>${host?'あそぶゲームを選んでね':'ホストがゲームを選んでいます…'}</h3>${host?G.map((g,k)=>g.coop?`<button class="gbox" data-x="pick:${k}"><span class="fan">${[[100,-24],[50,0],[1,24]].map(c=>`<i style="--r:${c[1]}">${c[0]}</i>`).join('')}</span><span><b>${g.n}</b>数字を言わずに心を合わせる<br>協力カードゲーム・2〜10人</span></button>`:'').join(''):''}</div>${who}`}
  else{h=`<h2>Down</h2><p style="text-align:center">みんなで協力して、カードを大きい順に並べよう</p><div class="cols">
   <div><div class="box"><h3>あそび方</h3><ol><li><b>自分の数字を確認</b>（1〜100、他の人には見えません）</li><li><b>お題にたとえて伝える</b>。数が大きいほど「すごい」もの。数字は言わない</li><li><b>指でドラッグしてテーブルへ</b>。左が大きい、右が小さい。置いた後も動かせます</li><li><b>全員「決定」でめくる</b>。順番どおりなら全員の勝ち</li></ol></div>${who}</div>
   <div class="box"><h3>${host?'部屋の設定':'今の設定（ホストが決めます）'}</h3>${host?`<p class="lab">1人の枚数</p><div class="fl">${[1,2,3,4,5].filter(n=>n<=mx).map(n=>chip('cnt:'+n,d.n===n,n+'枚')).join('')}</div>
    <p class="lab">伝え方</p><div class="fl">${chip('md:0',!d.md,'お題モード<br><small>話して伝える</small>')}${chip('md:1',d.md,'サイレント<br><small>身ぶりだけ</small>')}</div>${d.md?'':`<p class="lab">お題のジャンル（✓が出ます）</p><div class="fl">${DNG.map((n,k)=>chip('g:'+k,d.gn>>k&1,(d.gn>>k&1?'✓ ':'')+n)).join('')}</div>`}`:`<p>1人${d.n}枚・${d.md?'サイレントモード':'お題モード<br>'+DNG.filter((_,k)=>d.gn>>k&1).join('、')}</p>`}</div></div>`;
   foot=host?(code&&P.length<2?'<span>あと1人以上入るとはじめられます</span>':`<button class="b big" data-x="start">カードを配る（${P.length}人・${P.length*d.n}枚）</button>`):'<span>ホストがカードを配るのを待っています…</span>'}
- t.innerHTML=`<div class="pg">${h}</div><div class="foot">${host?(i>=0?'<button class="b sub" data-x="sel">← ゲーム選び</button>':'')+'<button class="b sub" data-x="quit">やめる</button>':'<button class="b sub" data-x="leave">部屋を出る</button>'}${foot}</div>`;t.firstChild.scrollTop=y}
+ const key=i>=0?'set':'sel',go=t.dataset.s!==key;t.dataset.s=key;if(go)wipe();
+ t.innerHTML=`<div class="pg ${go?'in':''}">${h}</div><div class="foot">${host?(i>=0?'<button class="b sub" data-x="sel">← ゲーム選び</button>':'')+'<button class="b sub" data-x="quit">やめる</button>':'<button class="b sub" data-x="leave">部屋を出る</button>'}${foot}</div>`;t.firstChild.scrollTop=y}
 
 function dnStart(){const d=DNc(),ids=P.map(p=>p.id);if(!d.gn)d.gn=1023;clr();
  const k=S.bg,st={r:{}},pool=DNT.flatMap((a,i)=>d.gn>>i&1?a:[]),nums=shuf([...Array(100)].map((_,i)=>i+1));let n=0;
@@ -853,7 +910,7 @@ function dnStart(){const d=DNc(),ids=P.map(p=>p.id);if(!d.gn)d.gn=1023;clr();
 function dnShow(st){const fresh=!dnV||dnV.st.gid!==st.gid||!$('#tbl .felt');
  if(fresh){DNs=0;dnArm=0;const t=tblEl('play'+st.gid);dnV={seen:{},rev:0,say:{},rows:[]};
   t.innerHTML=`<div class="top"></div><div class="seats"></div><div class="felt"></div><div class="msg"></div><div class="hand"></div><div class="act fl"></div><div class="pop" hidden>${st.md?'':'<div class="fl" style="margin-bottom:8px"><input maxlength="40" placeholder="ひとこと（数字は禁止）"><button class="b" data-x="chat">言う</button></div>'}<div class="fl">${DNE.map((e,i)=>`<button class="em" data-x="em:${i}">${e}</button>`).join('')}</div></div>`;
-  t.onpointerdown=dnDown;
+  t.onpointerdown=dnDown;wipe();t.classList.add('deal');setTimeout(()=>t.classList.remove('deal'),1700);
   const i=t.querySelector('input');if(i)i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)dnTap('chat')};beep(520,.1)}
  dnV.st=st;const now=Date.now();
  Object.entries(st.say).forEach(([id,[txt,n]])=>{if((dnV.say[id]||[])[1]!==n){dnV.say[id]=[txt,n,now];setTimeout(()=>dnV&&dnDraw(),4600)}});
@@ -873,7 +930,8 @@ function dnDraw(){const st=dnV&&dnV.st,t=$('#tbl');if(!st||!t||!t.querySelector(
  for(let w=88;w>=38;w-=5){f.style.setProperty('--w',w+'px');if(f.scrollHeight<=f.clientHeight)break}
  const hand=Object.keys(st.own).map(Number).filter(c=>st.own[c]===myid&&!st.row.includes(c)).sort((a,b)=>b-a),rdy=P.filter(p=>st.ready[p.id]).length,h=q('.hand');
  h.hidden=!!st.ph;h.style.display=st.ph?'none':'';
- h.innerHTML=hand.map(c=>`<button class="cd ${DNs===c?'sel':''}" style="border-bottom-color:${col(myid)}" data-c="${c}">${c}</button>`).join('')||'<span style="align-self:center">手札は全部置きました（テーブルの自分のカードは動かせます）</span>';
+ h.innerHTML=hand.map((c,i)=>`<button class="cd ${DNs===c?'sel':''}" style="--me:${col(myid)};--i:${i+2};--r:${(i-(hand.length-1)/2)*5}deg" data-c="${c}">${c}</button>`).join('')||'<span style="align-self:center">手札は全部置きました（テーブルの自分のカードは動かせます）</span>';
+ if(st.ph===2&&!dnV.done){dnV.done=1;if(st.win){goldRain();[523,659,784,1047].forEach((n,i)=>setTimeout(()=>beep(n,.25),i*140))}else{f.classList.add('shake');beep(160,.5)}}
  const mine=said(myid);
  q('.msg').innerHTML=(mine?`あなた：「${mine}」　`:'')+(st.ph===0?(DNs?'置きたい場所をタップ':hand.length?'手札をテーブルへドラッグしよう':'順番がよければ決定！'):st.ph===1?'黄色の枠のカードをめくろう':st.win?'🎉 成功！みんなの勝ち':'残念、順番がくずれました');
  q('.act').innerHTML=st.ph===0?(DNs&&st.row.includes(DNs)?'<button class="b sub" data-x="back">手札に戻す</button>':hand.length?'':`<button class="b ${st.ready[myid]?'on':''}" data-x="rd">${st.ready[myid]?'✓ 決定済み（取り消す）':'これで決定'}　${rdy}/${P.length}人</button>`)
