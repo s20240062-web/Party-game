@@ -759,6 +759,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #tbl *{box-sizing:border-box;margin:0;padding:0;text-shadow:none;animation:none}
 #tbl button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center}
 #tbl .pg{flex:1;overflow:auto;padding:20px 16px 40px;width:100%;max-width:640px;margin:0 auto}
+#tbl small{background:none;border:0;padding:0;margin:0;color:inherit;box-shadow:none;border-radius:0;max-width:none;font-size:.8em}
+#tbl .top{padding-right:84px!important}
 #tbl h2,#tbl h3{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;color:#f6f0df}
 #tbl h2{font-size:30px;text-align:center}#tbl h3{font-size:18px;margin-bottom:8px;color:#e3c47e}
 #tbl .box{background:#f6f0df;color:#2b1d14;border-radius:10px;padding:16px;margin-top:14px}#tbl .box h3{color:#7a5520}
@@ -793,19 +795,50 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #tbl .hand .cd{margin:0 2px}
 #tbl .act{padding:4px 8px 10px;min-height:56px}
 @media(prefers-reduced-motion:reduce){#tbl .cd{animation:none!important}}
+#tbl .pg{max-width:960px}
+#tbl .cols{display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+#tbl .cols .box{margin:14px 0 0}
+#tbl .foot{flex:none;padding:10px 16px;background:#1c120c;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+#tbl .foot .big{width:auto;min-width:260px;margin:0}
+#tbl .b{min-height:48px;line-height:28px;font-size:17px}
+#tbl .lab{font-weight:700;margin:14px 0 6px}
+#tbl .top{display:flex;gap:8px;align-items:center;padding:8px 60px 4px 10px;flex:none}
+#tbl .top .theme{flex:1;font-size:clamp(18px,3.4vw,28px);line-height:1.35;padding:8px}
+#tbl .seats{flex:none;flex-wrap:nowrap;overflow:visible;padding:4px 6px 0;gap:2px}
+#tbl .seat{min-width:0;flex:1;max-width:110px;white-space:nowrap;line-height:1.3}
+#tbl .say{top:100%;bottom:auto;white-space:normal}
+#tbl .felt{--w:70px;min-height:0;border-radius:40px;padding:8px;touch-action:none}
+#tbl .ends{width:100%;display:flex;justify-content:space-between;padding:0 18px;font-weight:700;color:#e3c47e}
+#tbl .line{gap:8px 5px;width:100%}
+#tbl .line .cd,#tbl .hand .cd,#tbl .ghost{width:var(--w);height:calc(var(--w)*1.42);font-size:calc(var(--w)*.45);touch-action:none;user-select:none;-webkit-user-select:none}
+#tbl .hand{--w:clamp(62px,13vw,92px);min-height:calc(var(--w)*1.42 + 20px);padding-top:12px;touch-action:none}
+#tbl .hand .cd{margin:0 4px}
+#tbl .cd small{max-width:95%;font-size:clamp(9px,calc(var(--w)*.17),13px)}
+#tbl .cd.mine{box-shadow:0 0 0 3px #ffd85a,0 5px 8px #0008}
+#tbl .cd.drag{opacity:.25}
+#tbl .cd.next{outline:4px solid #ffd85a}
+#tbl .ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-75%) rotate(-5deg) scale(1.1)}
+#tbl .mark{position:fixed;z-index:55;width:6px;border-radius:3px;background:#ffd85a;box-shadow:0 0 12px #ffd85a;pointer-events:none}
+#tbl .msg{text-align:center;font-weight:700;font-size:18px;padding:4px 8px;flex:none}
+#tbl .act{flex:none}
+#tbl .act .b{min-width:200px;font-size:20px}
+#tbl .pop{position:absolute;right:8px;bottom:8px;left:8px;max-width:440px;margin-left:auto;background:#f6f0df;color:#222;border-radius:14px;padding:12px;z-index:58;box-shadow:0 8px 30px #000a}
+#tbl .pop[hidden]{display:none}
+#tbl .pop .em{font-size:30px;padding:6px}
 </style>`);
 
 function bigWait(){clr();playing=0;LV=null;dnV=null;DNs=0;const i=S.bg,old=$('#tbl .pg'),y=old?old.scrollTop:0,t=tblEl('wait'),d=DNc(),mx=Math.min(5,Math.floor(100/Math.max(1,P.length)));
  if(d.n>mx)d.n=mx;
  const who=`<div class="box"><h3>テーブルに集まった人（${P.length}人）</h3><div class="fl">${P.map(p=>`<span>${p.e} ${p.n}${p.id===myid?'（あなた）':''}</span>`).join('　')}</div>${host&&code?`<div class="fl" style="margin-top:8px">部屋コード <b>${code}</b></div>`:''}</div>`;
- let h;
- if(!(i>=0)){h=`<h2>大型ゲーム</h2>${who}<div class="box"><h3>${host?'あそぶゲームを選んでね':'ホストがゲームを選んでいます…'}</h3>${host?G.map((g,k)=>g.coop?`<button class="b big" data-x="pick:${k}">${g.n}<br><small>協力カードゲーム・2〜10人</small></button>`:'').join(''):''}</div>`}
- else{const chip=(x,on,l)=>`<button class="b ${on?'on':'sub'}" data-x="${x}">${l}</button>`;
-  h=`<h2>Down</h2><p style="text-align:center">みんなで協力して、カードを大きい順に並べるゲーム</p>
-  <div class="box"><h3>ルール</h3><ol><li>1〜100のカードが配られます。自分の数字は自分だけが見えます。</li><li>数字は言わずに、お題にたとえて大きさを伝えます。大きい数ほど「すごい」もの。</li><li>カードは裏向きのままテーブルに置きます。左が大きく、右が小さくなるように並べます。</li><li>置いたあとも、相談して並べ直せます。</li><li>全員が「これで決定」を押したら、左から1枚ずつめくります。全部が下がっていけば全員の勝ち。</li></ol><p style="margin-top:8px">サイレントモードでは、声も文字も使わず、身ぶりとスタンプだけで伝えます。</p></div>
-  ${who}<div class="box"><h3>部屋の設定${host?'':'（ホストが決めます）'}</h3>${host?`<div class="fl">1人の枚数 ${chip('n:-1',0,'−')}<b style="font-size:24px">${d.n}枚</b>${chip('n:1',0,'＋')}</div><div class="fl" style="margin-top:12px">${chip('md:0',!d.md,'お題モード')}${chip('md:1',d.md,'サイレントモード')}</div>${d.md?'':`<p style="margin-top:12px">お題のジャンル（緑が使うもの）</p><div class="fl">${DNG.map((n,k)=>chip('g:'+k,d.gn>>k&1,n)).join('')}</div>`}`:`<p>1人${d.n}枚・${d.md?'サイレントモード':'お題モード（'+DNG.filter((_,k)=>d.gn>>k&1).join('、')+'）'}</p>`}</div>
-  ${host?(code&&P.length<2?'<p class="fl" style="margin-top:16px">あと1人以上入るとはじめられます</p>':'<button class="b big" data-x="start">カードを配る</button>'):'<p class="fl" style="margin-top:16px">ホストがカードを配るのを待っています…</p>'}`}
- t.innerHTML=`<div class="pg">${h}<div class="fl" style="margin-top:20px">${host?(i>=0?'<button class="b sub" data-x="sel">ゲーム選びに戻る</button>':'')+'<button class="b sub" data-x="quit">大型ゲームをやめる</button>':'<button class="b sub" data-x="leave">部屋を出る</button>'}</div></div>`;t.firstChild.scrollTop=y}
+ let h,foot='';
+ const chip=(x,on,l)=>`<button class="b ${on?'on':'sub'}" data-x="${x}">${l}</button>`;
+ if(!(i>=0)){h=`<h2>大型ゲーム</h2><div class="box"><h3>${host?'あそぶゲームを選んでね':'ホストがゲームを選んでいます…'}</h3>${host?G.map((g,k)=>g.coop?`<button class="b big" data-x="pick:${k}">${g.n}　<small>協力カードゲーム・2〜10人</small></button>`:'').join(''):''}</div>${who}`}
+ else{h=`<h2>Down</h2><p style="text-align:center">みんなで協力して、カードを大きい順に並べよう</p><div class="cols">
+  <div><div class="box"><h3>あそび方</h3><ol><li><b>自分の数字を確認</b>（1〜100、他の人には見えません）</li><li><b>お題にたとえて伝える</b>。数が大きいほど「すごい」もの。数字は言わない</li><li><b>指でドラッグしてテーブルへ</b>。左が大きい、右が小さい。置いた後も動かせます</li><li><b>全員「決定」でめくる</b>。順番どおりなら全員の勝ち</li></ol></div>${who}</div>
+  <div class="box"><h3>${host?'部屋の設定':'今の設定（ホストが決めます）'}</h3>${host?`<p class="lab">1人の枚数</p><div class="fl">${[1,2,3,4,5].filter(n=>n<=mx).map(n=>chip('cnt:'+n,d.n===n,n+'枚')).join('')}</div>
+   <p class="lab">伝え方</p><div class="fl">${chip('md:0',!d.md,'お題モード<br><small>話して伝える</small>')}${chip('md:1',d.md,'サイレント<br><small>身ぶりだけ</small>')}</div>${d.md?'':`<p class="lab">お題のジャンル（✓が出ます）</p><div class="fl">${DNG.map((n,k)=>chip('g:'+k,d.gn>>k&1,(d.gn>>k&1?'✓ ':'')+n)).join('')}</div>`}`:`<p>1人${d.n}枚・${d.md?'サイレントモード':'お題モード<br>'+DNG.filter((_,k)=>d.gn>>k&1).join('、')}</p>`}</div></div>`;
+  foot=host?(code&&P.length<2?'<span>あと1人以上入るとはじめられます</span>':`<button class="b big" data-x="start">カードを配る（${P.length}人・${P.length*d.n}枚）</button>`):'<span>ホストがカードを配るのを待っています…</span>'}
+ t.innerHTML=`<div class="pg">${h}</div><div class="foot">${host?(i>=0?'<button class="b sub" data-x="sel">← ゲーム選び</button>':'')+'<button class="b sub" data-x="quit">やめる</button>':'<button class="b sub" data-x="leave">部屋を出る</button>'}${foot}</div>`;t.firstChild.scrollTop=y}
 
 function dnStart(){const d=DNc(),ids=P.map(p=>p.id);if(!d.gn)d.gn=1023;clr();
  const k=S.bg,st={r:{}},pool=DNT.flatMap((a,i)=>d.gn>>i&1?a:[]),nums=shuf([...Array(100)].map((_,i)=>i+1));let n=0;
@@ -819,7 +852,8 @@ function dnStart(){const d=DNc(),ids=P.map(p=>p.id);if(!d.gn)d.gn=1023;clr();
 
 function dnShow(st){const fresh=!dnV||dnV.st.gid!==st.gid||!$('#tbl .felt');
  if(fresh){DNs=0;dnArm=0;const t=tblEl('play'+st.gid);dnV={seen:{},rev:0,say:{},rows:[]};
-  t.innerHTML=`<div class="hd"></div><div class="seats"></div><div class="felt"></div><div class="talk">${st.md?'':'<input maxlength="40" placeholder="ひとこと（数字は禁止）"><button class="b" data-x="chat">言う</button>'}</div><div class="talk">${DNE.map((e,i)=>`<button class="em" data-x="em:${i}">${e}</button>`).join('')}</div><div class="hand"></div><div class="act fl"></div>`;
+  t.innerHTML=`<div class="top"></div><div class="seats"></div><div class="felt"></div><div class="msg"></div><div class="hand"></div><div class="act fl"></div><div class="pop" hidden>${st.md?'':'<div class="fl" style="margin-bottom:8px"><input maxlength="40" placeholder="ひとこと（数字は禁止）"><button class="b" data-x="chat">言う</button></div>'}<div class="fl">${DNE.map((e,i)=>`<button class="em" data-x="em:${i}">${e}</button>`).join('')}</div></div>`;
+  t.onpointerdown=dnDown;
   const i=t.querySelector('input');if(i)i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)dnTap('chat')};beep(520,.1)}
  dnV.st=st;const now=Date.now();
  Object.entries(st.say).forEach(([id,[txt,n]])=>{if((dnV.say[id]||[])[1]!==n){dnV.say[id]=[txt,n,now];setTimeout(()=>dnV&&dnDraw(),4600)}});
@@ -827,21 +861,42 @@ function dnShow(st){const fresh=!dnV||dnV.st.gid!==st.gid||!$('#tbl .felt');
  if(st.row.length>dnV.rows.length)beep(300,.05);
  dnDraw();dnV.rev=st.rev;dnV.rows=[...st.row]}
 
-function dnDraw(){const st=dnV.st,t=$('#tbl');if(!t||!t.querySelector('.felt'))return;const q=s=>t.querySelector(s),name=id=>(P.find(p=>p.id===id)||{n:''}).n;
+function dnDraw(){const st=dnV&&dnV.st,t=$('#tbl');if(!st||!t||!t.querySelector('.felt'))return;const q=s=>t.querySelector(s),name=id=>(P.find(p=>p.id===id)||{n:''}).n;
  if(DNs&&(st.ph||st.own[DNs]!==myid))DNs=0;
- q('.hd').innerHTML=`<div class="theme">${st.md?'🤫 サイレント（声も文字もなし）':'お題：'+E2(st.topic)}<br><small>数が大きいほど、すごい</small></div>${host?`<button class="b sub" data-x="stop">${dnArm?'本当に中断':'中断'}</button>`:''}`;
- q('.seats').innerHTML=P.map(p=>{const s=dnV.say[p.id],held=Object.keys(st.own).filter(c=>st.own[c]===p.id&&!st.row.includes(+c)).length;
-  return `<div class="seat">${s&&Date.now()-s[2]<4500?`<div class="say">${E2(s[0])}</div>`:''}<div class="av" style="border-color:${col(p.id)}">${p.e}</div>${p.id===myid?'あなた':p.n}<br>${'<i class="mini"></i>'.repeat(held)}${st.ready[p.id]?'✅':''}</div>`}).join('');
- const gap=i=>DNs?`<button class="gap" data-x="put:${i}">▼</button>`:'';
- const cards=st.row.map((c,i)=>{const o=st.own[c],up=st.ph&&i<st.rev,bad=up&&i>0&&st.row[i-1]<c,cl=[up?(bad?'bad':'good'):'back',DNs===c?'sel':'',up&&i>=dnV.rev?'flip':'',dnV.rows.includes(c)?'':'new'].join(' ');
-  return gap(i)+`<button class="cd ${cl}" style="border-bottom-color:${col(o)}" data-x="tap:${c}">${up?c:o===myid?`<span style="font-size:18px">${c}</span>`:face(o)}<small>${name(o)}</small></button>`}).join('');
- q('.felt').innerHTML=`<div>大 ◀ 100　　　1 ▶ 小</div><div class="line">${cards+gap(st.row.length)||'<span>ここにカードを置きます</span>'}</div>`;
- const hand=Object.keys(st.own).map(Number).filter(c=>st.own[c]===myid&&!st.row.includes(c)).sort((a,b)=>b-a);
- q('.hand').innerHTML=st.ph?'':hand.map(c=>`<button class="cd ${DNs===c?'sel':''}" style="border-bottom-color:${col(myid)}" data-x="sl:${c}">${c}</button>`).join('');
- const rdy=P.filter(p=>st.ready[p.id]).length;
- q('.act').innerHTML=st.ph===0?(DNs?`<span>▼を押して置く</span>${st.row.includes(DNs)?'<button class="b sub" data-x="back">手札に戻す</button>':''}`:hand.length?'<span>カードを選んでね</span>':`<button class="b" data-x="rd">${st.ready[myid]?'決定を取り消す':'これで決定'}（${rdy}/${P.length}）</button>`)
-  :st.rev<st.row.length?'<button class="b" data-x="fl">次の1枚をめくる</button>'
-  :`<h2 style="width:100%">${st.win?'🎉 成功！みんなの勝ち':'残念、順番がくずれました'}</h2>${host?'<button class="b" data-x="start">もう一回</button><button class="b sub" data-x="again">ルール・設定へ</button>':'<span>ホストの操作を待っています</span>'}`}
+ const said=id=>{const s=dnV.say[id];return s&&Date.now()-s[2]<4500?E2(s[0]):''};
+ q(".top").innerHTML=`${host?`<button class="b sub" data-x="stop">${dnArm?'本当に？':'中断'}</button>`:''}<div class="theme">${st.md?'🤫 身ぶりだけで伝えよう':'お題：'+E2(st.topic)}</div><button class="b" data-x="talk">💬</button>`;
+ q('.seats').innerHTML=P.filter(p=>p.id!==myid).map(p=>{const held=Object.keys(st.own).filter(c=>st.own[c]===p.id&&!st.row.includes(+c)).length,s=said(p.id);
+  return `<div class="seat">${s?`<div class="say">${s}</div>`:''}<div class="av" style="border-color:${col(p.id)}">${p.e}</div>${p.n}${st.ready[p.id]?' ✅':''}<br>${'<i class="mini"></i>'.repeat(held)||'&nbsp;'}</div>`}).join('');
+ const cards=st.row.map((c,i)=>{const o=st.own[c],me=o===myid,up=st.ph&&i<st.rev,bad=up&&i>0&&st.row[i-1]<c,cl=[up?(bad?'bad':'good'):me?'mine':'back',DNs===c?'sel':'',st.ph===1&&i===st.rev?'next':'',up&&i>=dnV.rev?'flip':'',dnV.rows.includes(c)?'':'new'].join(' ');
+  return `<button class="cd ${cl}" style="border-bottom-color:${col(o)}" data-i="${i}" ${me&&!st.ph?`data-c="${c}"`:''}>${up||me?c:face(o)}<small>${me?'あなた':name(o)}</small></button>`}).join('');
+ const f=q('.felt');f.innerHTML=`<div class="ends"><span>◀ 大きい 100</span><span>小さい 1 ▶</span></div><div class="line">${cards||'<span>ここへカードをドラッグ</span>'}</div>`;
+ for(let w=88;w>=38;w-=5){f.style.setProperty('--w',w+'px');if(f.scrollHeight<=f.clientHeight)break}
+ const hand=Object.keys(st.own).map(Number).filter(c=>st.own[c]===myid&&!st.row.includes(c)).sort((a,b)=>b-a),rdy=P.filter(p=>st.ready[p.id]).length,h=q('.hand');
+ h.hidden=!!st.ph;h.style.display=st.ph?'none':'';
+ h.innerHTML=hand.map(c=>`<button class="cd ${DNs===c?'sel':''}" style="border-bottom-color:${col(myid)}" data-c="${c}">${c}</button>`).join('')||'<span style="align-self:center">手札は全部置きました（テーブルの自分のカードは動かせます）</span>';
+ const mine=said(myid);
+ q('.msg').innerHTML=(mine?`あなた：「${mine}」　`:'')+(st.ph===0?(DNs?'置きたい場所をタップ':hand.length?'手札をテーブルへドラッグしよう':'順番がよければ決定！'):st.ph===1?'黄色の枠のカードをめくろう':st.win?'🎉 成功！みんなの勝ち':'残念、順番がくずれました');
+ q('.act').innerHTML=st.ph===0?(DNs&&st.row.includes(DNs)?'<button class="b sub" data-x="back">手札に戻す</button>':hand.length?'':`<button class="b ${st.ready[myid]?'on':''}" data-x="rd">${st.ready[myid]?'✓ 決定済み（取り消す）':'これで決定'}　${rdy}/${P.length}人</button>`)
+  :st.ph===1?'<button class="b" data-x="fl">次の1枚をめくる</button>':host?'<button class="b" data-x="start">もう一回</button><button class="b sub" data-x="again">ルール・設定へ</button>':'<span>ホストの操作を待っています</span>'}
+addEventListener('resize',()=>{if($('#tbl .felt'))dnDraw()});
+
+/* ドラッグでもタップでも置ける */
+function dnSpot(x,y){const L=[...document.querySelectorAll('#tbl .line .cd')];
+ for(const e of L){const r=e.getBoundingClientRect();if(y<r.top||(y<r.bottom+6&&x<r.left+r.width/2))return[+e.dataset.i,r.left-6,r]}
+ const r=L.length&&L[L.length-1].getBoundingClientRect();return r?[L.length,r.right,r]:[0]}
+const inEl=(s,x,y)=>{const r=$(s).getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
+function dnDown(e){const st=dnV&&dnV.st;if(!st||st.ph||e.target.closest('[data-x],.pop'))return;
+ const el=e.target.closest('[data-c]'),x0=e.clientX,y0=e.clientY;
+ if(!el){if(DNs&&e.target.closest('.felt')){const c=DNs;DNs=0;send(`m:${c}:${dnSpot(x0,y0)[0]}`)}return}
+ const c=+el.dataset.c;let g,m;
+ const move=ev=>{if(!g){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<9)return;g=el.cloneNode(true);g.className='cd ghost';g.style.setProperty('--w',el.offsetWidth+'px');m=document.createElement('div');m.className='mark';$('#tbl').append(g,m)}
+  g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';const p=inEl('#tbl .felt',ev.clientX,ev.clientY)&&dnSpot(ev.clientX,ev.clientY);
+  m.style.display=p&&p[2]?'':'none';if(p&&p[2])Object.assign(m.style,{left:p[1]+'px',top:p[2].top+'px',height:p[2].height+'px'})};
+ const done=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',done);removeEventListener('pointercancel',done);
+  const drag=g;g&&g.remove();m&&m.remove();if(ev.type==='pointercancel'||!dnV)return;
+  if(!drag){if(DNs&&DNs!==c&&el.dataset.i!==undefined){const s=DNs;DNs=0;return send(`m:${s}:${dnSpot(x0,y0)[0]}`)}DNs=DNs===c?0:c;beep(600,.03);return dnDraw()}
+  DNs=0;if(inEl('#tbl .felt',ev.clientX,ev.clientY))send(`m:${c}:${dnSpot(ev.clientX,ev.clientY)[0]}`);else if(dnV.st.row.includes(c)&&ev.clientY>$('#tbl .felt').getBoundingClientRect().bottom)send('u:'+c);else dnDraw()};
+ addEventListener('pointermove',move);addEventListener('pointerup',done);addEventListener('pointercancel',done)}
 
 function dnTap(x){const [k,v]=x.split(':'),n=+v,d=DNc(),st=dnV&&dnV.st;beep(600,.03);
  if(k==='leave')return location.replace(base());
@@ -849,15 +904,15 @@ function dnTap(x){const [k,v]=x.split(':'),n=+v,d=DNc(),st=dnV&&dnV.st;beep(600,
   if(k==='pick'){S.bg=n;return pushL()}
   if(k==='sel'){S.bg=-1;return pushL()}
   if(k==='quit'){S.big=0;S.c=S.kc||0;rebuild();return pushL()}
-  if(k==='n'){d.n=Math.max(1,Math.min(5,Math.floor(100/P.length),d.n+n));return pushL()}
+  if(k==='cnt'){d.n=n;return pushL()}
   if(k==='md'){d.md=n;return pushL()}
   if(k==='g'){const m=d.gn^(1<<n);if(m)d.gn=m;return pushL()}
   if(k==='start'){if(code&&P.length<2)return;return dnStart()}
   if(k==='again')return pushL();
-  if(k==='stop'){if(dnArm)return pushL();dnArm=1;return dnDraw()}}
+  if(k==='stop'){if(dnArm)return pushL();dnArm=1;setTimeout(()=>{dnArm=0;dnDraw()},3000);return dnDraw()}}
  if(!st)return;
- if(k==='sl'||k==='tap'){if(!st.ph&&st.own[n]===myid){DNs=DNs===n?0:n;dnDraw()}return}
- if(k==='put'){const c=DNs;DNs=0;return send(`m:${c}:${n}`)}
+ if(k==='talk'){const p=$('#tbl .pop');p.hidden=!p.hidden;return}
+ if(k==='em'||k==='chat')$('#tbl .pop').hidden=true;
  if(k==='back'){const c=DNs;DNs=0;return send('u:'+c)}
  if(k==='chat'){const i=$('#tbl input'),m=i.value.trim();if(m){send('c:'+m);i.value=''}return}
  send(x)}
